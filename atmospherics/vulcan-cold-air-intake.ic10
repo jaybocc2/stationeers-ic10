@@ -1,0 +1,19 @@
+define kConst 273.15 # K - 273 = C
+define targetTemp 140 # 140C - Max temp for cold air intake
+define vent -1129453144 # active vent
+define mvent 938836756 # powered vent
+define lvent -785498334 # powered vent large
+define sensor -1252983604 # gas sensor
+
+mainLoop:
+    yield
+    sb vent Mode 1
+    sb mvent Mode 1
+    sb lvent Mode 1
+    lb r0 sensor Temperature Average
+    sub r0 r0 kConst # convert to celcius
+    sle r1 r0 targetTemp # check if temperature is below target
+    sb vent On r1
+    sb mvent On r1
+    sb lvent On r1
+    j mainLoop
