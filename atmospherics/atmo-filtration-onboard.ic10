@@ -16,14 +16,14 @@ alias inputRatio r11
 alias runFiltration r12
 alias needReplaceFilters r13
 
-define kConst 273 # K - 273 = C
+define kConst 273.15 # K - 273.15 = C
 define maxTemp 130 # 130C
-define maxPressure 19200 # 40mpa
+define maxPressure 19200 # 19.2 MPa (19200 kPa)
 define checkTempEnabled 1 # 0 = disabled, 1 = enabled
 define dualGas 0 # 0 = single gas, 1 = dual gas
 define inputRatioEnabled 1 # 0 = disabled, 1 = enabled
 define inputRatioDesired 0.25 # 25%
-define ledHash 1944485013
+define ledHash HASH("StructureFlashingLight")
 define filterLEDNameHash HASH("Filter LED")
 
 mainLoop:
@@ -31,6 +31,7 @@ mainLoop:
     jal checkFilters
     beqal dualGas 0 doRunSingleGas
     beqal dualGas 1 doRunDualGas
+    jal filterLED
     jal checkInputRatio
     jal checkTemp
     jal doFilterGas
@@ -45,13 +46,15 @@ checkFilters:
     ls filterPresent1 self 1 Occupied
     ls filterStatus0 self 0 Quantity
     ls filterStatus1 self 1 Quantity
+    mul filterStatus0 filterStatus0 filterPresent0
+    mul filterStatus1 filterStatus1 filterPresent1
     j ra
 
 doRunDualGas:
     sgt filterStatus0 filterStatus0 0
     sgt filterStatus1 filterStatus1 0
     and filtersOK filterStatus0 filterStatus1
-    and runFiltration filterStatus0 filterStatus1
+    move runFiltration filtersOK
     seqz needReplaceFilters filtersOK
     j ra
 
@@ -59,9 +62,8 @@ doRunSingleGas:
     sgt filterStatus0 filterStatus0 0
     sgt filterStatus1 filterStatus1 0
     or filtersOK filterStatus0 filterStatus1
-    or runFiltration filterStatus0 filterStatus1
-    and needReplaceFilters filterStatus0 filterStatus1
-    not needReplaceFilters needReplaceFilters
+    move runFiltration filtersOK
+    seqz needReplaceFilters filtersOK
     j ra
 
 checkInputRatio:
@@ -85,8 +87,7 @@ doFilterGas:
     and runFiltration runFiltration gasOk
     and runFiltration runFiltration intakeTempOk
 
-    l openDoor self Open
-    not openDoor runFiltration
+    seqz openDoor runFiltration
     s self Mode runFiltration
     s self Open openDoor
     j ra

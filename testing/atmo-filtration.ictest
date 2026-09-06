@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./atmo-filtration.icsim",
+  "cases": [
+    {
+      "name": "healthy filtration activates mode and closes door",
+      "focusProgram": "filtration-program",
+      "maxTicks": 6,
+      "initial": {
+        "device(\"filtration\").Mode": 0,
+        "device(\"filtration\").Open": 1,
+        "device(\"filtration\").PressureOutput": 1500,
+        "device(\"filtration\").TemperatureInput": 293.15,
+        "device(\"filtration\").RatioOxygenInput": 0.35,
+        "device(\"filtration\").slot[0].Occupied": 1,
+        "device(\"filtration\").slot[0].Quantity": 100,
+        "device(\"filtration\").slot[1].Occupied": 1,
+        "device(\"filtration\").slot[1].Quantity": 100
+      },
+      "expect": [
+        {
+          "eventually": "device(\"filtration\").Mode == 1",
+          "withinTicks": 4
+        },
+        {
+          "eventually": "device(\"filtration\").Open == 0",
+          "withinTicks": 4
+        },
+        {
+          "always": "device(\"filter-led\").On == 0"
+        }
+      ],
+      "snapshot": {
+        "values": {
+          "device(\"filtration\").Mode": 1,
+          "device(\"filtration\").Open": 0,
+          "device(\"filter-led\").On": 0
+        }
+      }
+    },
+    {
+      "name": "overpressure cutoff shuts down filtration and opens door",
+      "focusProgram": "filtration-program",
+      "maxTicks": 8,
+      "initial": {
+        "device(\"filtration\").Mode": 1,
+        "device(\"filtration\").Open": 0,
+        "device(\"filtration\").PressureOutput": 1500,
+        "device(\"filtration\").TemperatureInput": 293.15,
+        "device(\"filtration\").RatioOxygenInput": 0.35,
+        "device(\"filtration\").slot[0].Occupied": 1,
+        "device(\"filtration\").slot[0].Quantity": 100,
+        "device(\"filtration\").slot[1].Occupied": 1,
+        "device(\"filtration\").slot[1].Quantity": 100
+      },
+      "timeline": [
+        {
+          "tick": 2,
+          "set": {
+            "device(\"filtration\").PressureOutput": 20000
+          }
+        }
+      ],
+      "expect": [
+        {
+          "eventually": "device(\"filtration\").Mode == 0",
+          "withinTicks": 6
+        },
+        {
+          "eventually": "device(\"filtration\").Open == 1",
+          "withinTicks": 6
+        }
+      ],
+      "snapshot": {
+        "values": {
+          "device(\"filtration\").Mode": 0,
+          "device(\"filtration\").Open": 1
+        }
+      }
+    },
+    {
+      "name": "overtemperature cutoff shuts down filtration and opens door",
+      "focusProgram": "filtration-program",
+      "maxTicks": 8,
+      "initial": {
+        "device(\"filtration\").Mode": 1,
+        "device(\"filtration\").Open": 0,
+        "device(\"filtration\").PressureOutput": 1500,
+        "device(\"filtration\").TemperatureInput": 293.15,
+        "device(\"filtration\").RatioOxygenInput": 0.35,
+        "device(\"filtration\").slot[0].Occupied": 1,
+        "device(\"filtration\").slot[0].Quantity": 100,
+        "device(\"filtration\").slot[1].Occupied": 1,
+        "device(\"filtration\").slot[1].Quantity": 100
+      },
+      "timeline": [
+        {
+          "tick": 2,
+          "set": {
+            "device(\"filtration\").TemperatureInput": 415.0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "eventually": "device(\"filtration\").Mode == 0",
+          "withinTicks": 6
+        },
+        {
+          "eventually": "device(\"filtration\").Open == 1",
+          "withinTicks": 6
+        }
+      ],
+      "snapshot": {
+        "values": {
+          "device(\"filtration\").Mode": 0,
+          "device(\"filtration\").Open": 1
+        }
+      }
+    },
+    {
+      "name": "depleted filter halts filtration and turns on filter LED",
+      "focusProgram": "filtration-program",
+      "maxTicks": 6,
+      "initial": {
+        "device(\"filtration\").PressureOutput": 1500,
+        "device(\"filtration\").TemperatureInput": 293.15,
+        "device(\"filtration\").RatioOxygenInput": 0.35,
+        "device(\"filtration\").slot[0].Occupied": 1,
+        "device(\"filtration\").slot[0].Quantity": 0,
+        "device(\"filtration\").slot[1].Occupied": 1,
+        "device(\"filtration\").slot[1].Quantity": 0
+      },
+      "expect": [
+        {
+          "eventually": "device(\"filter-led\").On == 1",
+          "withinTicks": 4
+        },
+        {
+          "eventually": "device(\"filtration\").Mode == 0",
+          "withinTicks": 4
+        },
+        {
+          "eventually": "device(\"filtration\").Open == 1",
+          "withinTicks": 4
+        }
+      ],
+      "snapshot": {
+        "values": {
+          "device(\"filter-led\").On": 1,
+          "device(\"filtration\").Mode": 0,
+          "device(\"filtration\").Open": 1
+        }
+      }
+    },
+    {
+      "name": "low oxygen input ratio does not activate filtration",
+      "focusProgram": "filtration-program",
+      "maxTicks": 6,
+      "initial": {
+        "device(\"filtration\").PressureOutput": 1500,
+        "device(\"filtration\").TemperatureInput": 293.15,
+        "device(\"filtration\").RatioOxygenInput": 0.10,
+        "device(\"filtration\").slot[0].Occupied": 1,
+        "device(\"filtration\").slot[0].Quantity": 100,
+        "device(\"filtration\").slot[1].Occupied": 1,
+        "device(\"filtration\").slot[1].Quantity": 100
+      },
+      "expect": [
+        {
+          "always": "device(\"filtration\").Mode == 0"
+        },
+        {
+          "always": "device(\"filtration\").Open == 1"
+        }
+      ],
+      "snapshot": {
+        "values": {
+          "device(\"filtration\").Mode": 0,
+          "device(\"filtration\").Open": 1
+        }
+      }
+    }
+  ]
+}
