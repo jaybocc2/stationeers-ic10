@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./grow-light.icsim",
+  "cases": [
+    {
+      "name": "lights turn on on startup during on-cycle",
+      "focusProgram": "grow-light-program",
+      "maxTicks": 4,
+      "expect": [
+        {
+          "eventually": "device(\"grow-light-1\").On == 1",
+          "withinTicks": 2
+        }
+      ],
+      "snapshot": {
+        "values": {
+          "device(\"grow-light-1\").On": 1
+        }
+      }
+    },
+    {
+      "name": "lights turn off during off-cycle (counter exceeds 1200)",
+      "focusProgram": "grow-light-program",
+      "maxTicks": 5,
+      "timeline": [
+        {
+          "tick": 1,
+          "set": {
+            "r0": 1201
+          }
+        }
+      ],
+      "expect": [
+        {
+          "eventually": "device(\"grow-light-1\").On == 0",
+          "withinTicks": 3
+        }
+      ],
+      "snapshot": {
+        "values": {
+          "device(\"grow-light-1\").On": 0
+        }
+      }
+    },
+    {
+      "name": "cycle resets when tick counter exceeds maxTicks (1680)",
+      "focusProgram": "grow-light-program",
+      "maxTicks": 5,
+      "timeline": [
+        {
+          "tick": 1,
+          "set": {
+            "r0": 1681
+          }
+        }
+      ],
+      "expect": [
+        {
+          "eventually": "device(\"grow-light-1\").On == 1",
+          "withinTicks": 4
+        }
+      ],
+      "snapshot": {
+        "values": {
+          "device(\"grow-light-1\").On": 1
+        }
+      }
+    }
+  ]
+}

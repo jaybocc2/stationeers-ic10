@@ -1,0 +1,100 @@
+alias self db
+# alias pin1 d0 # invalid pins...?
+# alias pin2 d1 # debug LED
+
+# --- Temporary / Scratch Registers (volatile within subroutines) ---
+alias t0 r0
+alias t1 r1
+alias t2 r2
+
+# --- Persistent State Registers ---
+alias runFiltration r3
+alias needReplaceFilters r4
+alias tickCounter r5
+
+define kConst 273.15 # K - 273.15 = C
+define maxTemp 130 # 130C
+define maxPressure 19200 # 19.2 MPa (19200 kPa)
+define checkTempEnabled 0 # 0 = disabled (Europa ambient gas is cold; thermal conditioning handled upstream)
+define dualGas 0 # 0 = single gas, 1 = dual gas
+define o2InputRatioEnabled 1 # 0 = disabled, 1 = enabled
+define o2InputRatioDesired 0.25 # 25%
+define ledHash HASH("StructureFlashingLight")
+define filterLEDNameHash HASH("Filter LED")
+
+# grow light
+define growLights HASH("StructureGrowLight")
+define onNumTicks 1200 # 10 min ON = 600s * 2 ticks/s
+define maxTicks 1680   # 14 min total cycle (10 min ON + 4 min OFF) = 840s * 2 ticks/s
+
+mainLoop:
+    yield
+    jal checkFilters
+    beqal dualGas 0 doRunSingleGas
+    beqal dualGas 1 doRunDualGas
+    jal filterLED
+    jal checkO2InputRatio
+    jal checkTemp
+    jal doFilterGas
+    jal checkGrowLight
+    j mainLoop
+
+filterLED:
+    sbn ledHash filterLEDNameHash On needReplaceFilters
+    j ra
+
+checkFilters:
+    ls t0 self 0 Occupied
+    ls t1 self 1 Occupied
+    ls t2 self 0 Quantity
+    mul t0 t0 t2
+    ls t2 self 1 Quantity
+    mul t1 t1 t2
+    j ra
+
+doRunDualGas:
+    sgt t0 t0 0
+    sgt t1 t1 0
+    and runFiltration t0 t1
+    seqz needReplaceFilters runFiltration
+    j ra
+
+doRunSingleGas:
+    sgt t0 t0 0
+    sgt t1 t1 0
+    or runFiltration t0 t1
+    seqz needReplaceFilters runFiltration
+    j ra
+
+checkO2InputRatio:
+    beq o2InputRatioEnabled 0 ra # skip if disabled
+    l t0 self RatioOxygenInput # change RatioOxygenInput to match your input gas
+    sgt t0 t0 o2InputRatioDesired
+    and runFiltration runFiltration t0 # only run if ratio is OK
+    j ra
+
+checkTemp:
+    beq checkTempEnabled 0 ra # skip if disabled
+    l t0 self TemperatureInput
+    sub t0 t0 kConst
+    slt t0 t0 maxTemp
+    and runFiltration runFiltration t0
+    j ra
+
+doFilterGas:
+    l t0 self PressureOutput
+    slt t0 t0 maxPressure
+    and runFiltration runFiltration t0
+
+    seqz t0 runFiltration # t0 = openDoor
+    s self Mode runFiltration
+    s self Open t0
+    j ra
+
+checkGrowLight:
+    sle t0 tickCounter onNumTicks
+    sb growLights On t0
+    add tickCounter tickCounter 1
+    ble tickCounter maxTicks ra
+    move tickCounter 0
+    j ra

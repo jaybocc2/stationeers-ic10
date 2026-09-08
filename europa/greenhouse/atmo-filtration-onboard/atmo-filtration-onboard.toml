@@ -1,0 +1,24 @@
+# Hardware simulation environment for atmospherics/atmo-filtration-onboard.ic10
+# Run/debug in VS Code by pressing F5 (using traineratwot.stationeers-ic10)
+
+[db]
+PrefabHash = "StructureFiltration"
+PressureOutput = 1500.0          # kPa (below maxPressure 19200)
+TemperatureInput = 293.15        # K (20 C, below maxTemp 130 C)
+RatioOxygenInput = 0.35          # (above inputRatioDesired 0.25)
+Open = 1
+Mode = 0
+
+[db.slot.0]
+Occupied = 1
+Quantity = 100.0
+
+[db.slot.1]
+Occupied = 1
+Quantity = 100.0
+
+# Batch LED warning device referenced by ledHash and filterLEDNameHash
+[d0]
+PrefabHash = 1944485013
+Name = "Filter LED"
+On = 0

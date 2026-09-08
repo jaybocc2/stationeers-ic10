@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "networks": [
+    {
+      "id": "grow-light-power",
+      "kind": "cable",
+      "cableRole": "powerAndData",
+      "channels": {}
+    }
+  ],
+  "devices": [
+    {
+      "id": "ic-housing",
+      "prefab": "StructureCircuitHousing",
+      "name": "Grow Light Controller",
+      "connections": {
+        "0": "grow-light-power"
+      },
+      "ic": {
+        "enabled": true,
+        "pins": {},
+        "registers": {},
+        "stack": {}
+      },
+      "programId": "grow-light-program"
+    },
+    {
+      "id": "grow-light-1",
+      "prefab": "StructureGrowLight",
+      "name": "Grow Light 1",
+      "connections": {
+        "0": "grow-light-power"
+      },
+      "fields": {
+        "On": 0
+      },
+      "slots": {}
+    }
+  ],
+  "programs": [
+    {
+      "id": "grow-light-program",
+      "path": "./grow-light.ic10",
+      "language": "ic10"
+    }
+  ]
+}

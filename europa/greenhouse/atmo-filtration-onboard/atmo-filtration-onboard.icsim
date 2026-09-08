@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "networks": [
+    {
+      "id": "shared-data",
+      "kind": "cable",
+      "cableRole": "powerAndData",
+      "channels": {}
+    },
+    {
+      "id": "shared-power",
+      "kind": "cable",
+      "cableRole": "power",
+      "channels": {}
+    }
+  ],
+  "devices": [
+    {
+      "id": "filtration",
+      "prefab": "StructureFiltration",
+      "name": "Filtration Unit",
+      "connections": {
+        "0": "shared-data"
+      },
+      "ic": {
+        "enabled": true,
+        "pins": {},
+        "registers": {},
+        "stack": {}
+      },
+      "programId": "filtration-program",
+      "fields": {
+        "PressureOutput": 1500,
+        "TemperatureInput": 293.15,
+        "RatioOxygenInput": 0.35,
+        "Mode": 0,
+        "Open": 1
+      },
+      "slots": {
+        "0": {
+          "Occupied": 1,
+          "Quantity": 100
+        },
+        "1": {
+          "Occupied": 1,
+          "Quantity": 100
+        }
+      }
+    },
+    {
+      "id": "filter-led",
+      "prefab": "StructureFlashingLight",
+      "name": "Filter LED",
+      "connections": {
+        "0": "shared-data"
+      },
+      "fields": {
+        "On": 0
+      },
+      "slots": {}
+    },
+    {
+      "id": "grow-light",
+      "prefab": "StructureGrowLight",
+      "name": "Greenhouse Grow Light",
+      "connections": {
+        "0": "shared-data"
+      },
+      "fields": {
+        "On": 0
+      },
+      "slots": {}
+    }
+  ],
+  "programs": [
+    {
+      "id": "filtration-program",
+      "path": "./atmo-filtration-onboard.ic10",
+      "language": "ic10"
+    }
+  ]
+}
