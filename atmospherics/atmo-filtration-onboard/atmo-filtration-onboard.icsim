@@ -63,7 +63,7 @@
   "programs": [
     {
       "id": "filtration-program",
-      "path": "../atmospherics/atmo-filtration-onboard.ic10",
+      "path": "./atmo-filtration-onboard.ic10",
       "language": "ic10"
     }
   ]

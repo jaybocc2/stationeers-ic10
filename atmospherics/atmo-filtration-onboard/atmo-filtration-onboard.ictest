@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scenario": "./atmo-filtration.icsim",
+  "scenario": "./atmo-filtration-onboard.icsim",
   "cases": [
     {
       "name": "healthy filtration activates mode and closes door",
