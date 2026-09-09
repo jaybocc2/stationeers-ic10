@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scenario": "./atmo-filtration-onboard.icsim",
+  "scenario": "gh-atmo-filtration-onboard.icsim",
   "cases": [
     {
       "name": "healthy filtration activates mode and closes door",
@@ -102,7 +102,7 @@
         {
           "tick": 2,
           "set": {
-            "device(\"filtration\").TemperatureInput": 415.0
+            "device(\"filtration\").TemperatureInput": 415
           }
         }
       ],
@@ -163,7 +163,7 @@
       "initial": {
         "device(\"filtration\").PressureOutput": 1500,
         "device(\"filtration\").TemperatureInput": 293.15,
-        "device(\"filtration\").RatioOxygenInput": 0.10,
+        "device(\"filtration\").RatioOxygenInput": 0.1,
         "device(\"filtration\").slot[0].Occupied": 1,
         "device(\"filtration\").slot[0].Quantity": 100,
         "device(\"filtration\").slot[1].Occupied": 1,
