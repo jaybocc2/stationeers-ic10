@@ -14,7 +14,7 @@ alias tickCounter r5
 
 define kConst 273.15 # K - 273.15 = C
 define maxTemp 130 # 130C
-define maxPressure 19200 # 19.2 MPa (19200 kPa)
+define maxPressure 10200 # 10.2 MPa (10200 kPa)
 define checkTempEnabled 0 # 0 = disabled (Europa ambient gas is cold; thermal conditioning handled upstream)
 define dualGas 0 # 0 = single gas, 1 = dual gas
 define o2InputRatioEnabled 1 # 0 = disabled, 1 = enabled
@@ -26,6 +26,9 @@ define filterLEDNameHash HASH("Filter LED")
 define growLights HASH("StructureGrowLight")
 define onNumTicks 1200 # 10 min ON = 600s * 2 ticks/s
 define maxTicks 1680   # 14 min total cycle (10 min ON + 4 min OFF) = 840s * 2 ticks/s
+
+setup:
+    move tickCounter 0
 
 mainLoop:
     yield
